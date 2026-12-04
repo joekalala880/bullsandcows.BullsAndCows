@@ -1,98 +1,76 @@
 # Bulls and Cows Pedigree Database
 
-## Overview
+This was the pedigree project for CSCI 160 at SMCC (Prof. Applin). The program reads a file of Holstein cattle records into a database and lets you look up an animal's family tree two generations back, and count how many male and female offspring an animal has.
 
-Bulls and Cows is a Java application developed for CSCI 160. The program reads cattle records from a text file and stores them in a database using object-oriented programming concepts.
+## What I built
 
-The system allows users to search cattle records, print pedigrees, count offspring, and evaluate breeding information through a menu-driven interface.
+The menu driver (`BullsAndCows`) and the classification score classes were given to us. I wrote:
 
-## Features
+- `Animal`: the base class with the registration number, the sire's (father's) and dam's (mother's) registration numbers, gender, birth date, name and classification score
+- `Bull` and `Cow`: extend `Animal`. A bull can have a `Proving` record and a cow can have a list of milk records (`LoctationRecord`, which is my typo for "Lactation")
+- `Proving` and `LoctationRecord`
+- `Database`: reads the file and stores every animal in a `HashMap<String, Animal>` with the registration number as the key. Then:
+  - `printPedigree()` prints the animal, its sire and dam, and their parents if they are in the database
+  - `countOffspring()` goes through the whole map and counts the animals whose sire or dam is the one you asked for
 
-- Load cattle data from external text files
-- Store animal records using a HashMap database
-- Support both Bull and Cow objects
-- Print two-generation pedigrees
-- Count male and female offspring
-- Evaluate offspring information
-- Menu-driven user interface
-- Object-oriented design using inheritance and polymorphism
+The file has a different number of lines for each animal (bulls and cows have different extra records), so in `Database` I look for the next line that has three 10-digit numbers to know where the next animal starts.
 
-## Project Structure
+## How to run it
 
-### Animal
-Base class containing common information:
+Open it in NetBeans and put `cattle10.txt` (small) or `cattle1000.txt` (1000 animals) under Project Properties > Run > Arguments. Or:
 
-- Registration Number
-- Name
-- Gender
-- Birth Date
-- Sire Registration Number
-- Dam Registration Number
-- Classification Score
+```text
+javac -d out src/bullsandcows/*.java
+java -cp out bullsandcows.BullsAndCows cattle1000.txt
+```
 
-### Bull
+Type the menu number and then a 10-digit registration number, like `0000000211`. The driver reads the keyboard with two different `Scanner`s, so it works when you type, but if you pipe all the input in at once it crashes.
 
-Extends Animal and includes:
+## Example output
 
-- Proving information
-- Bull classification scores
+Real output with `cattle1000.txt`. Pedigree for `0000000211` (first two animals shown):
 
-### Cow
+```text
+Registration number : 0000000211
+Name: Barb0
+Born: 02-01-1915
+Classification: n/a
+No Milk Records
 
-Extends Animal and includes:
+Registration number : 0000000982
+Name: Ovid5
+Born: 10-06-1990
+Classification: n/a
+Proving: n/a
+...
+```
 
-- Lactation records
-- Cow classification scores
+Count offspring for bull `0000000986`, and a number that isn't in the file:
 
-### Database
+```text
+Number of male offspring: 8
+Number of female offspring: 7
 
-Responsible for:
+Animal does not exist.
+```
 
-- Reading cattle records from files
-- Creating Bull and Cow objects
-- Storing records in a HashMap
-- Searching pedigrees
-- Counting offspring
+The data is made up, so some of it doesn't make sense, like a cow born in 1915 whose father was born in 1990.
 
-## Technologies Used
+## Limitations
 
-- Java
-- Object-Oriented Programming (OOP)
-- Inheritance
-- Polymorphism
-- Collections Framework (HashMap, ArrayList)
-- File I/O
-- Exception Handling
+- My file reading skips the extra records. Every animal is created with `null` for its classification score, proving and milk records, so the output always says "n/a" and "No Milk Records", even when the file has that data.
+- "Evaluate Offspring" (menu option 3) is not really done. It just prints the same counts as option 2.
+- I didn't do the extra credit with `cattle13.txt`.
 
-## Sample Functions
+## What I learned
 
-### Print Pedigree
+- Using a `HashMap` to find a record by its key right away instead of searching a list
+- Inheritance with `Animal`, `Bull` and `Cow`, and overriding `toString()` in each one
+- Following references between records (animal -> sire -> sire's sire) like a small family tree
+- Reading a file where the records don't all have the same size
+- Writing unit tests in a `main()` method with the expected output, from `UnitTests.txt`
 
-Displays an animal and its known ancestors.
+## Credits
 
-### Count Offspring
-
-Counts male and female offspring for a selected animal.
-
-### Evaluate Offspring
-
-Provides offspring statistics based on database records.
-
-## Learning Outcomes
-
-Through this project I gained experience with:
-
-- Designing class hierarchies
-- Implementing inheritance
-- Reading structured data files
-- Using HashMaps for efficient searching
-- Exception handling
-- Building menu-driven applications
-- Working with real-world data relationships
-
-## Author
-
-Joel Kalala
-
-Bachelor of Science in Computer Science  
-University of Southern Maine
+- Starter code (`BullsAndCows` driver, `ClassificationScore`, `BullClassificationScore`, `CowClassificationScore`), data files, UML and unit tests: David Briggs and Anne Applin, CSCI 160 at SMCC
+- `Animal`, `Bull`, `Cow`, `Proving`, `LoctationRecord` and `Database`: me, Joel Kalala
